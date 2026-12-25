@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Том ям — калькулятор стоимости</title>
+<!-- ЦЕНЫ: измените значения в рублях за указанную единицу. -->
+<script>
+const PRICES = {
+  shrimp: 1600,       // ₽/кг, очищенные креветки
+  mushrooms: 450,     // ₽/кг
+  tomatoes: 300,      // ₽/кг
+  coconut: 650,       // ₽/л
+  broth: 120,         // ₽/л, готовый бульон
+  paste: 1200,        // ₽/кг
+  lime: 700,          // ₽/кг
+  lemongrass: 1800,   // ₽/кг
+  ginger: 850,        // ₽/кг, заменитель галангала
+  limeLeaves: 3500,   // ₽/кг
+  fishSauce: 900,     // ₽/л
+  cilantro: 800       // ₽/кг
+};
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f3eb;color:#272d25;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1000px;margin:auto;padding:36px 20px 50px}header{margin-bottom:24px}.tag{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:#8b442b}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.055em;line-height:1.08;margin:8px 0}h2{font-size:21px;margin:0 0 12px}p{margin:6px 0;color:#586052}.layout{display:grid;grid-template-columns: minmax(0,1.15fr) minmax(300px,1fr);gap:20px;align-items:start}.card{background:#fffdf8;border:1px solid #ded8cb;border-radius:18px;padding:22px;margin-bottom:16px}.control{margin:17px 0}.control label{display:block;font-weight:650;margin-bottom:7px}select,input{font:inherit;color:inherit;background:white;border:1px solid #bdbcae;border-radius:9px;padding:10px;width:100%}select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #b65b36;outline-offset:3px}.summary{position:sticky;top:15px;border-top:5px solid #a7482a}.total{font-weight:780;font-size:clamp(32px,5vw,45px);color:#943b22;letter-spacing:-.045em;line-height:1.2}.muted{font-size:13px;color:#586052}.rows{border-top:1px solid #ded8cb;margin-top:16px;padding-top:5px}.row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:8px 0;border-bottom:1px solid #ebe6da;font-size:14px}.row small{display:block;color:#586052}.row b{white-space:nowrap}button{width:100%;border:0;border-radius:10px;background:#963d23;color:white;padding:13px;font:inherit;font-weight:700;cursor:pointer;margin-top:16px}button:hover{background:#783019}.secondary{background:#eee8da;color:#4d473e;margin-top:9px}.secondary:hover{background:#e2dac9}.price-list{display:grid;grid-template-columns:1fr 145px;gap:8px 12px;align-items:center}.price-list label{font-size:14px}.price-list input{padding:8px}.price-unit{color:#586052;font-size:12px;font-weight:400}.note{font-size:13px;background:#f1ece0;padding:12px;border-radius:10px;margin-top:15px}textarea{width:100%;font:inherit;margin-top:8px}#status{font-size:13px;color:#6b3b24;min-height:20px;margin-top:6px}@media(max-width:720px){main{padding:22px 14px}.layout{grid-template-columns:1fr}.summary{position:static}.card{padding:17px}.price-list{grid-template-columns:1fr 120px}}
+</style>
+<style>
+details{border-top:1px solid #ded8cb;margin-top:16px}
+summary{cursor:pointer;list-style:none;padding:13px 0;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'＋';color:#943b22;font-size:20px}
+details[open] summary::after{content:'−'}
+.rows{border-top:0;margin-top:0;padding-top:0}
+@media(max-width:720px){main{padding:17px 12px 30px}.layout{grid-template-columns:1fr;gap:10px}.card{padding:16px;border-radius:14px}.summary{position:static}.price-list{grid-template-columns:1fr 112px;gap:8px}.control{margin:13px 0}h1{font-size:38px}.summary .total{font-size:39px}button{min-height:48px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="tag">Кухонный калькулятор</div><h1>Том ям с креветками</h1><p>Стоимость ингредиентов в рублях с мгновенным пересчётом.</p></header>
+<div class="layout">
+<section class="card" aria-label="Параметры рецепта">
+<h2>Параметры рецепта</h2>
+<div class="control"><label for="people">Количество человек</label><input id="people" type="number" min="1" max="1000" step="1" value="15"></div>
+<div class="control"><label for="portion">Размер порции</label><select id="portion"><option value="300">300 мл</option><option value="400">400 мл</option><option value="500">500 мл</option></select></div>
+<div class="control"><label for="base">Доля кокосового молока в жидкой основе</label><select id="base"><option value="0.3243243243">Классическая · около 32%</option><option value="0.25">Лёгкая · 25%</option><option value="0.5">Кокосовая · 50%</option></select></div>
+<div class="control"><label for="heat">Паста том ям</label><select id="heat"><option value="1">Средняя</option><option value="0.6">Мягкая</option><option value="1.5">Острая</option></select></div>
+<h2 style="margin-top:24px">Цены на продукты</h2>
+<p class="muted">Введите цену за килограмм или литр. Изменения сохраняются в этом браузере.</p>
+<div class="price-list" id="priceInputs"></div>
+<button id="resetPrices" class="secondary" type="button">Вернуть примерные цены</button>
+<div class="note">Базовый рецепт рассчитан на 15 порций по 300 мл. Объём порций приблизительный, с учётом овощей и креветок. Имбирь используется вместо галангала.</div>
+</section>
+<aside class="card summary">
+<h2>Стоимость приготовления</h2><div class="total" id="total" aria-live="polite"></div><div class="muted" id="perPerson"></div>
+<details><summary>Ингредиенты и стоимость</summary><div class="rows" id="rows"></div></details>
+<div class="note">В итог входят только ингредиенты. Электричество, работа и наценка не учитываются.</div>
+<button id="copy" type="button">Скопировать расчёт</button><div id="status" role="status"></div>
+<textarea id="fallback" hidden readonly aria-label="Расчёт для ручного копирования"></textarea>
+</aside>
+</div>
+</main>
+<script>
+// Количества на базовый рецепт: кг для твёрдых продуктов, л для жидкостей.
+const RECIPE = [
+  ['shrimp','Креветки очищенные','кг',0.9],
+  ['mushrooms','Шампиньоны','кг',0.45],
+  ['tomatoes','Помидоры','кг',0.35],
+  ['coconut','Кокосовое молоко','л',1.2],
+  ['broth','Бульон','л',2.5],
+  ['paste','Паста том ям','кг',0.12],
+  ['lime','Лаймы','кг',0.2],
+  ['lemongrass','Лемонграсс','кг',0.05],
+  ['ginger','Имбирь','кг',0.04],
+  ['limeLeaves','Листья кафрского лайма','кг',0.008],
+  ['fishSauce','Рыбный соус','л',0.06],
+  ['cilantro','Кинза','кг',0.04]
+];
+const $ = id => document.getElementById(id);
+const DEFAULT_PRICES = {...PRICES};
+const PRICE_NAMES = Object.fromEntries(RECIPE.map(([key,name,unit])=>[key,{name,unit}]));
+try {
+  const saved = JSON.parse(localStorage.getItem('tomYamPrices') || '{}');
+  for (const key of Object.keys(DEFAULT_PRICES)) if(Number.isFinite(saved[key]) && saved[key] >= 0) PRICES[key] = saved[key];
+} catch {}
+for (const [key,{name,unit}] of Object.entries(PRICE_NAMES)) {
+  const label = document.createElement('label'); label.htmlFor='price-'+key;
+  label.append(document.createTextNode(name+' '));
+  const unitLabel = document.createElement('span'); unitLabel.className='price-unit'; unitLabel.textContent='₽/'+unit; label.append(unitLabel);
+  const input = document.createElement('input'); input.id='price-'+key; input.type='number'; input.min='0'; input.step='0.01'; input.value=PRICES[key]; input.setAttribute('aria-label',name+', рублей за '+unit);
+  $('priceInputs').append(label,input);
+}
+const rub = n => new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2,minimumFractionDigits:0}).format(n);
+const qty = (n,unit) => unit === 'кг' && n < 1 ? new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1}).format(n*1000)+' г' : new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3}).format(n)+' '+unit;
+let calculation = '';
+function update(){
+  const people = Math.max(1,Math.min(1000,Math.floor(Number($('people').value)||1)));
+  const portion = Number($('portion').value), scale = people/15*portion/300;
+  const fraction = Number($('base').value), heat = Number($('heat').value);
+  for(const key of Object.keys(PRICES)) {
+    const value = Number($('price-'+key).value);
+    PRICES[key] = Number.isFinite(value) && value >= 0 ? value : 0;
+  }
+  try { localStorage.setItem('tomYamPrices',JSON.stringify(PRICES)); } catch {}
+  let total = 0;
+  const lines = [];
+  $('rows').replaceChildren();
+  for(const [key,name,unit,base] of RECIPE){
+    let amount = base*scale;
+    if(key === 'coconut') amount = 3.7*scale*fraction;
+    if(key === 'broth') amount = 3.7*scale*(1-fraction);
+    if(key === 'paste') amount *= heat;
+    const cost = Math.round(amount*PRICES[key]*100)/100;
+    total += cost;
+    const row = document.createElement('div'); row.className='row';
+    const label = document.createElement('span'); label.textContent=name;
+    const detail = document.createElement('small'); detail.textContent=qty(amount,unit)+' × '+rub(PRICES[key])+'/'+unit; label.append(detail);
+    const price = document.createElement('b'); price.textContent=rub(cost);
+    row.append(label,price); $('rows').append(row);
+    lines.push(name+' — '+qty(amount,unit)+' × '+rub(PRICES[key])+'/'+unit+' = '+rub(cost));
+  }
+  $('total').textContent=rub(total);
+  $('perPerson').textContent='На '+people+' чел. · '+portion+' мл · '+rub(total/people)+' за порцию';
+  calculation=['Том ям с креветками',people+' чел. × '+portion+' мл',...lines,'Итого: '+rub(total),'За порцию: '+rub(total/people)].join('\n');
+  $('status').textContent=''; $('fallback').hidden=true;
+}
+document.querySelector('.layout section').addEventListener('input',update);
+$('resetPrices').addEventListener('click',()=>{for(const key of Object.keys(DEFAULT_PRICES))$('price-'+key).value=DEFAULT_PRICES[key];update()});
+$('people').addEventListener('change',()=>{$('people').value=Math.max(1,Math.min(1000,Math.floor(Number($('people').value)||1)));update()});
+$('copy').addEventListener('click',async()=>{
+  try { await navigator.clipboard.writeText(calculation); $('status').textContent='Расчёт скопирован.'; }
+  catch {
+    const field=$('fallback');field.value=calculation;field.hidden=false;field.focus();field.select();
+    let copied=false;try{copied=document.execCommand('copy')}catch{}
+    if(copied){field.hidden=true;$('status').textContent='Расчёт скопирован.'}
+    else $('status').textContent='Текст выделен. Скопируйте его вручную.';
+  }
+});
+update();
+</script>
+</body>
+</html>
